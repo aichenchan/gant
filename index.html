@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>企業級甘特圖專案管理系統</title>
+    <title>互動式甘特圖系統 Pro</title>
     <style>
         :root {
             --primary-color: #2563eb;
@@ -13,15 +13,11 @@
             --border-color: #e2e8f0;
             --text-main: #1e293b;
             --text-muted: #64748b;
-            --row-height: 44px;
-            --cell-width: 40px;
+            --row-height: 48px;
+            --cell-width: 50px;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -33,7 +29,6 @@
             height: 100vh;
         }
 
-        /* Header */
         header {
             height: var(--header-height);
             background: #ffffff;
@@ -45,48 +40,11 @@
             z-index: 100;
         }
 
-        .logo {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .logo { font-size: 1.25rem; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
 
-        .controls {
-            display: flex;
-            gap: 12px;
-        }
+        .gantt-container { display: flex; flex: 1; overflow: hidden; }
 
-        button {
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: white;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s;
-        }
-
-        button:hover {
-            background: #f1f5f9;
-        }
-
-        button.primary {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-        }
-
-        /* Main Container */
-        .gantt-container {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        /* Sidebar / Task List */
+        /* Sidebar */
         .task-sidebar {
             width: var(--sidebar-width);
             background: white;
@@ -106,23 +64,27 @@
             background: #fdfdfd;
         }
 
-        .task-list {
-            overflow-y: auto;
-            flex: 1;
-        }
+        .task-list { overflow-y: auto; flex: 1; }
 
-        .task-row {
+        .task-row-input {
             height: var(--row-height);
             display: flex;
             align-items: center;
-            padding: 0 16px;
+            padding: 0 12px;
             border-bottom: 1px solid #f1f5f9;
-            font-size: 14px;
         }
 
-        .task-row:hover {
-            background-color: #f8fafc;
+        .task-row-input input {
+            width: 100%;
+            border: 1px solid transparent;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
         }
+
+        .task-row-input input:hover { border-color: var(--border-color); background: #f8fafc; }
+        .task-row-input input:focus { border-color: var(--primary-color); outline: none; background: white; }
 
         /* Gantt View Area */
         .gantt-view {
@@ -130,21 +92,7 @@
             overflow: auto;
             position: relative;
             background: white;
-        }
-
-        /* Grid Background */
-        .gantt-grid {
-            position: absolute;
-            top: 0;
-            left: 0;
-            display: flex;
-        }
-
-        .grid-column {
-            width: var(--cell-width);
-            height: 1000px;
-            border-right: 1px solid #f1f5f9;
-            flex-shrink: 0;
+            user-select: none;
         }
 
         .timeline-header {
@@ -154,7 +102,7 @@
             background: #fdfdfd;
             border-bottom: 1px solid var(--border-color);
             display: flex;
-            z-index: 10;
+            z-index: 20;
         }
 
         .time-cell {
@@ -169,51 +117,33 @@
             border-right: 1px solid #f1f5f9;
         }
 
-        /* Task Bars */
-        .bars-container {
-            position: relative;
-            padding-top: 50px; /* match timeline header */
-        }
+        .gantt-grid { position: absolute; top: 0; left: 0; display: flex; z-index: 1; pointer-events: none;}
+        .grid-column { width: var(--cell-width); height: 2000px; border-right: 1px solid #f1f5f9; }
 
-        .bar-wrapper {
-            height: var(--row-height);
-            position: relative;
-            border-bottom: 1px solid transparent; /* match task row spacing */
-        }
+        .bars-container { position: relative; padding-top: 50px; z-index: 5; }
+        .bar-row-wrapper { height: var(--row-height); position: relative; border-bottom: 1px solid transparent; }
 
         .task-bar {
             position: absolute;
-            top: 8px;
+            top: 10px;
             height: 28px;
-            border-radius: 4px;
-            background: #3b82f6;
+            border-radius: 6px;
+            background: var(--primary-color);
             color: white;
-            font-size: 11px;
+            font-size: 12px;
             display: flex;
             align-items: center;
-            padding: 0 8px;
-            cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 0 10px;
+            cursor: grab;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             white-space: nowrap;
             overflow: hidden;
-            text-overflow: ellipsis;
-            z-index: 2;
+            z-index: 10;
+            transition: transform 0.1s;
         }
 
-        .task-bar.design { background: #8b5cf6; }
-        .task-bar.dev { background: #10b981; }
-        .task-bar.qa { background: #f59e0b; }
+        .task-bar:active { cursor: grabbing; transform: scale(1.02); }
 
-        .progress-fill {
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            background: rgba(0,0,0,0.15);
-            pointer-events: none;
-        }
-
-        /* Legend & Info */
         .footer-info {
             height: 32px;
             background: white;
@@ -223,129 +153,141 @@
             align-items: center;
             font-size: 12px;
             color: var(--text-muted);
-            gap: 20px;
         }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .dot { width: 8px; height: 8px; border-radius: 50%; }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 10h8"/><path d="M7 15h12"/><path d="M7 5h4"/></svg>
-            ProjectFlow Pro
-        </div>
-        <div class="controls">
-            <button>天</button>
-            <button style="background:#f1f5f9; font-weight:600;">週</button>
-            <button>月</button>
-            <button class="primary">+ 新增任務</button>
-        </div>
+        <div class="logo">ProjectFlow Pro - 互動版本</div>
+        <div style="font-size:13px; color:var(--text-muted);">提示：點擊左側文字可修改，右側進度條可滑鼠拖移</div>
     </header>
 
     <div class="gantt-container">
-        <!-- Sidebar -->
         <aside class="task-sidebar">
-            <div class="sidebar-header">任務名稱</div>
-            <div class="task-list">
-                <div class="task-row">1. 需求分析與規劃</div>
-                <div class="task-row">2. UI/UX 介面設計</div>
-                <div class="task-row">3. 前端框架搭建</div>
-                <div class="task-row">4. 後端 API 開發</div>
-                <div class="task-row">5. 系統集成測試</div>
-                <div class="task-row">6. 用戶驗收測試 (UAT)</div>
-                <div class="task-row">7. 正式上線部署</div>
+            <div class="sidebar-header">任務名稱 (點擊編輯)</div>
+            <div class="task-list" id="taskList">
+                <!-- JS Dynamic Insert -->
             </div>
         </aside>
 
-        <!-- Gantt View -->
-        <main class="gantt-view">
-            <!-- Timeline Header -->
-            <div class="timeline-header">
-                <!-- Simple 30 day sequence for demo -->
-                <script>
-                    const days = ['一', '二', '三', '四', '五', '六', '日'];
-                    for(let i=1; i<=31; i++) {
-                        document.write(`<div class="time-cell"><span>5/${i}</span><span style="opacity:0.6">${days[(i-1)%7]}</span></div>`);
-                    }
-                </script>
+        <main class="gantt-view" id="ganttView">
+            <div class="timeline-header" id="timelineHeader">
+                <!-- JS Dynamic Insert -->
             </div>
-
-            <!-- Grid Lines -->
-            <div class="gantt-grid">
-                <script>
-                    for(let i=1; i<=31; i++) {
-                        document.write(`<div class="grid-column"></div>`);
-                    }
-                </script>
+            <div class="gantt-grid" id="ganttGrid">
+                <!-- JS Dynamic Insert -->
             </div>
-
-            <!-- Task Bars -->
-            <div class="bars-container">
-                <!-- Task 1 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar" style="left: 0px; width: 120px;">
-                        <div class="progress-fill" style="width: 100%;"></div>
-                        需求分析 (100%)
-                    </div>
-                </div>
-                <!-- Task 2 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar design" style="left: 120px; width: 160px;">
-                        <div class="progress-fill" style="width: 75%;"></div>
-                        介面設計 (75%)
-                    </div>
-                </div>
-                <!-- Task 3 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar dev" style="left: 280px; width: 200px;">
-                        <div class="progress-fill" style="width: 40%;"></div>
-                        前端開發 (40%)
-                    </div>
-                </div>
-                <!-- Task 4 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar dev" style="left: 360px; width: 240px;">
-                        <div class="progress-fill" style="width: 20%;"></div>
-                        後端開發 (20%)
-                    </div>
-                </div>
-                <!-- Task 5 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar qa" style="left: 600px; width: 120px;">
-                        系統測試
-                    </div>
-                </div>
-                 <!-- Task 6 -->
-                 <div class="bar-wrapper">
-                    <div class="task-bar qa" style="left: 720px; width: 80px;">
-                        UAT 驗收
-                    </div>
-                </div>
-                <!-- Task 7 -->
-                <div class="bar-wrapper">
-                    <div class="task-bar" style="left: 800px; width: 40px; background: #ef4444;">
-                        部署
-                    </div>
-                </div>
+            <div class="bars-container" id="barsContainer">
+                <!-- JS Dynamic Insert -->
             </div>
         </main>
     </div>
 
     <footer class="footer-info">
-        <div class="legend-item"><div class="dot" style="background:#2563eb"></div> 規劃</div>
-        <div class="legend-item"><div class="dot" style="background:#8b5cf6"></div> 設計</div>
-        <div class="legend-item"><div class="dot" style="background:#10b981"></div> 開發</div>
-        <div class="legend-item"><div class="dot" style="background:#f59e0b"></div> 測試</div>
-        <div style="margin-left: auto;">最後更新：2024年5月14日</div>
+        <div>操作狀態：<span id="status">就緒</span></div>
     </footer>
 
+    <script>
+        const tasks = [
+            { id: 1, name: "需求分析與市場調研", start: 0, width: 150, color: '#2563eb' },
+            { id: 2, name: "視覺風格設計與提案", start: 150, width: 200, color: '#8b5cf6' },
+            { id: 3, name: "前端 React 組件開發", start: 350, width: 250, color: '#10b981' },
+            { id: 4, name: "後端資料庫架構設計", start: 450, width: 300, color: '#f59e0b' },
+            { id: 5, name: "系統集成與壓力測試", start: 750, width: 150, color: '#ef4444' }
+        ];
+
+        const taskList = document.getElementById('taskList');
+        const barsContainer = document.getElementById('barsContainer');
+        const timelineHeader = document.getElementById('timelineHeader');
+        const ganttGrid = document.getElementById('ganttGrid');
+        const statusText = document.getElementById('status');
+
+        // 1. 初始化時間軸與背景網格
+        const days = ['日', '一', '二', '三', '四', '五', '六'];
+        for(let i=1; i<=40; i++) {
+            timelineHeader.innerHTML += `<div class="time-cell"><span>5/${i}</span><span style="opacity:0.6">${days[i%7]}</span></div>`;
+            ganttGrid.innerHTML += `<div class="grid-column"></div>`;
+        }
+
+        // 2. 渲染任務與甘特圖條
+        function render() {
+            taskList.innerHTML = '';
+            barsContainer.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                // 渲染左側輸入框
+                const row = document.createElement('div');
+                row.className = 'task-row-input';
+                row.innerHTML = `<input type="text" value="${task.name}" onchange="updateTaskName(${index}, this.value)">`;
+                taskList.appendChild(row);
+
+                // 渲染右側進度條
+                const barRow = document.createElement('div');
+                barRow.className = 'bar-row-wrapper';
+                
+                const bar = document.createElement('div');
+                bar.className = 'task-bar';
+                bar.style.left = task.start + 'px';
+                bar.style.width = task.width + 'px';
+                bar.style.backgroundColor = task.color;
+                bar.innerText = task.name;
+                
+                // 綁定拖移事件
+                bar.onmousedown = (e) => startDrag(e, index, bar);
+                
+                barRow.appendChild(bar);
+                barsContainer.appendChild(barRow);
+            });
+        }
+
+        // 更新任務名稱
+        window.updateTaskName = (index, newName) => {
+            tasks[index].name = newName;
+            render(); // 重新渲染以同步甘特圖上的文字
+        };
+
+        // 3. 拖移邏輯實現
+        let isDragging = false;
+        let startX = 0;
+        let initialTaskStart = 0;
+        let currentTaskIndex = null;
+
+        function startDrag(e, index, barElement) {
+            isDragging = true;
+            currentTaskIndex = index;
+            startX = e.clientX;
+            initialTaskStart = tasks[index].start;
+            statusText.innerText = '正在調整：' + tasks[index].name;
+            
+            document.onmousemove = doDrag;
+            document.onmouseup = stopDrag;
+        }
+
+        function doDrag(e) {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            let newStart = initialTaskStart + dx;
+            
+            // 限制不能拖出左邊界
+            if (newStart < 0) newStart = 0;
+            
+            // 更新資料
+            tasks[currentTaskIndex].start = newStart;
+            
+            // 即時更新 DOM 提升流暢度
+            const bars = document.querySelectorAll('.task-bar');
+            bars[currentTaskIndex].style.left = newStart + 'px';
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            statusText.innerText = '就緒';
+            document.onmousemove = null;
+            document.onmouseup = null;
+        }
+
+        render();
+    </script>
 </body>
 </html>
